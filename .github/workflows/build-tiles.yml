@@ -1,0 +1,33 @@
+# 中国地方の地図データ（区画ファイル）を作って、GitHub Pages に公開する
+name: Build tiles
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '0 18 6 * *'     # 毎月 日本時間の7日 3:00
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    env:
+      BBOX: "130.75,33.7,134.5,36.4"   # 中国5県（西,南,東,北）
+    steps:
+      - name: 区画を作るプログラムを関東用リポジトリから読み込む
+        uses: actions/checkout@v4
+        with:
+          repository: fictitious-mika/guruguri-data
+
+      - name: osmium-tool を入れる
+        run: |
+          sudo apt-get update
+          sudo
